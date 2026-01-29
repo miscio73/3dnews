@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-GENESIS NEWS | Motion Gesture Reader</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --accent-blue: #00a8ff;
+            --accent-glow: rgba(0, 168, 255, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: #8892a6;
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(0, 168, 255, 0.3);
+            --danger-red: #ff4444;
+            --success-green: #00ff88;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 168, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 168, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 168, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 4s ease-in-out infinite;
+            transition: opacity 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Cinema Mode Styles */
+        body.cinema-mode .bg-grid,
+        body.cinema-mode .bg-glow {
+            opacity: 0;
+        }
+
+        body.cinema-mode .header,
+        body.cinema-mode .gesture-bar,
+        body.cinema-mode .camera-module,
+        body.cinema-mode .keyboard-hint,
+        body.cinema-mode .gesture-hud {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-20px);
+        }
+
+        body.cinema-mode .header {
+            transform: translateY(-100%);
+        }
+
+        body.cinema-mode .gesture-bar {
+            transform: translateX(-50%) translateY(100px);
+        }
+
+        body.cinema-mode .camera-module {
+            transform: translateX(100px);
+        }
+
+        body.cinema-mode .cinema-toggle {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+            background: rgba(0, 168, 255, 0.3);
+        }
+
+        body.cinema-mode .gallery-container {
+            z-index: 10;
+        }
+
+        body.cinema-mode .card {
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        body.cinema-mode .card.center {
+            border-width: 3px;
+            box-shadow: 
+                0 0 80px rgba(0, 168, 255, 0.6),
+                inset 0 0 60px rgba(0, 168, 255, 0.2);
+            transform: translateZ(150px) scale(1.05);
+        }
+
+        body.camera-off .gesture-bar,
+        body.camera-off .gesture-hud {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 60px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(10, 14, 26, 0.9) 0%, transparent 100%);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header h1 {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: -2px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 168, 255, 0.3);
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: var(--accent-blue);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-blue);
+            animation: blink 2s infinite;
+        }
+
+        .status-indicator.off {
+            background: var(--danger-red);
+            box-shadow: 0 0 10px var(--danger-red);
+            animation: none;
+        }
+
+        .status-indicator.active {
+            background: var(--success-green);
+            box-shadow: 0 0 10px var(--success-green);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Cinema Toggle Button */
+        .cinema-toggle {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            z-index: 200;
+            background: rgba(0, 168, 255, 0.15);
+            border: 1px solid rgba(0, 168, 255, 0.4);
+            color: var(--accent-blue);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .cinema-toggle:hover {
+            background: rgba(0, 168, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 168, 255, 0.4);
+        }
+
+        .cinema-icon {
+            font-size: 18px;
+        }
+
+        /* Gesture HUD - NEW */
+        .gesture-hud {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            pointer-events: none;
+            z-index: 50;
+            transition: all 0.5s ease;
+        }
+
+        .gesture-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border: 2px solid rgba(0, 168, 255, 0.2);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .gesture-ring.active {
+            opacity: 1;
+            animation: ringPulse 2s ease-out infinite;
+        }
+
+        .gesture-ring.pinch {
+            border-color: var(--success-green);
+            box-shadow: 0 0 30px var(--success-green);
+        }
+
+        .gesture-ring.palm {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 30px var(--accent-blue);
+        }
+
+        .gesture-ring.fist {
+            border-color: var(--danger-red);
+            box-shadow: 0 0 30px var(--danger-red);
+        }
+
+        @keyframes ringPulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+        }
+
+        .gesture-progress {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-blue) 0%, transparent 0%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gesture-progress.active {
+            opacity: 0.3;
+        }
+
+        .gallery-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2000px;
+            z-index: 10;
+            transition: all 0.5s ease;
+            overflow: hidden;
+        }
+
+        body.cinema-mode .gallery-container {
+            transform: scale(1.15);
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+
+        .card {
+            position: absolute;
+            width: 500px;
+            height: 700px;
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            backface-visibility: hidden;
+        }
+
+        .card.center {
+            transform: translateZ(150px) scale(1);
+            opacity: 1;
+            z-index: 10;
+            border: 2px solid var(--accent-blue);
+            box-shadow: 
+                0 0 50px rgba(0, 168, 255, 0.3),
+                inset 0 0 40px rgba(0, 168, 255, 0.1);
+        }
+
+        .card.left-2 {
+            transform: translateX(-900px) translateZ(-300px) rotateY(35deg) scale(0.5);
+            opacity: 0.2;
+            filter: grayscale(80%) blur(4px);
+            z-index: 3;
+        }
+
+        .card.left-1 {
+            transform: translateX(-600px) translateZ(-150px) rotateY(25deg) scale(0.7);
+            opacity: 0.5;
+            filter: grayscale(60%) blur(2px);
+            z-index: 5;
+        }
+
+        .card.right-1 {
+            transform: translateX(600px) translateZ(-150px) rotateY(-25deg) scale(0.7);
+            opacity: 0.5;
+            filter: grayscale(60%) blur(2px);
+            z-index: 5;
+        }
+
+        .card.right-2 {
+            transform: translateX(900px) translateZ(-300px) rotateY(-35deg) scale(0.5);
+            opacity: 0.2;
+            filter: grayscale(80%) blur(4px);
+            z-index: 3;
+        }
+
+        .card.hidden {
+            transform: translateX(0) translateZ(-500px) scale(0.3);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .media-container {
+            position: relative;
+            width: 100%;
+            height: 60%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .card-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .video-indicator {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--accent-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(0, 168, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .video-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 168, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .card:not(.center) .play-overlay {
+            opacity: 1;
+        }
+
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-left: 24px solid white;
+            border-top: 16px solid transparent;
+            border-bottom: 16px solid transparent;
+            margin-left: 6px;
+        }
+
+        .card-content {
+            padding: 32px;
+            position: relative;
+            height: 40%;
+            background: linear-gradient(to bottom, var(--bg-secondary) 0%, rgba(17, 24, 39, 0.95) 100%);
+        }
+
+        .card-series {
+            color: var(--accent-blue);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #fff 0%, #b0c4de 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-details {
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 16px;
+            position: absolute;
+            bottom: 32px;
+            left: 32px;
+            right: 32px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 168, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 168, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Scroll Indicator - NEW */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.6;
+            z-index: 50;
+            transition: opacity 0.5s ease;
+        }
+
+        .scroll-icon {
+            width: 30px;
+            height: 50px;
+            border: 2px solid var(--accent-blue);
+            border-radius: 15px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        .scroll-wheel {
+            width: 4px;
+            height: 8px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+            animation: scrollWheel 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollWheel {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(10px); opacity: 0.3; }
+        }
+
+        .scroll-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        body.cinema-mode .scroll-indicator {
+            opacity: 0;
+        }
+
+        .gesture-bar {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 48px;
+            padding: 20px 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gesture-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .gesture-item.active {
+            color: var(--accent-blue);
+            transform: scale(1.1);
+        }
+
+        .gesture-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 168, 255, 0.1);
+            border-radius: 10px;
+            color: var(--accent-blue);
+            font-size: 20px;
+            border: 1px solid rgba(0, 168, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .gesture-item.active .gesture-icon {
+            background: rgba(0, 168, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 168, 255, 0.5);
+        }
+
+        .gesture-divider {
+            width: 1px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Camera Module */
+        .camera-module {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 280px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            z-index: 100;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.camera-off .camera-module {
+            border-color: rgba(255, 68, 68, 0.3);
+            background: rgba(50, 20, 20, 0.7);
+        }
+
+        .camera-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .camera-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.camera-off .camera-label {
+            color: var(--danger-red);
+        }
+
+        .recording-dot {
+            width: 6px;
+            height: 6px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        body.camera-off .recording-dot {
+            background: #666;
+            animation: none;
+        }
+
+        .fps-counter {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .camera-feed {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        body.camera-off .camera-feed {
+            opacity: 0.3;
+        }
+
+        #input_video {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            transform: scaleX(-1);
+        }
+
+        #output_canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+        }
+
+        .camera-off-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--danger-red);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        body.camera-off .camera-off-overlay {
+            opacity: 1;
+        }
+
+        .camera-toggle-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(0, 168, 255, 0.2);
+            border: 1px solid rgba(0, 168, 255, 0.4);
+            color: var(--accent-blue);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        body.camera-off .camera-toggle-btn {
+            background: rgba(255, 68, 68, 0.2);
+            border-color: rgba(255, 68, 68, 0.4);
+            color: var(--danger-red);
+        }
+
+        .camera-toggle-btn:hover {
+            background: rgba(0, 168, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        body.camera-off .camera-toggle-btn:hover {
+            background: rgba(255, 68, 68, 0.3);
+        }
+
+        .gesture-status {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            height: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .gesture-status.active {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .gesture-status.recognized {
+            color: var(--success-green);
+            font-weight: 600;
+            animation: statusPulse 0.5s ease;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        body.camera-off .gesture-status {
+            color: var(--danger-red);
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(0, 168, 255, 0.1);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 24px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .loading-subtext {
+            font-size: 14px;
+            color: var(--accent-blue);
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        .gesture-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            background: rgba(0, 168, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--accent-blue);
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 300;
+            box-shadow: 0 0 60px rgba(0, 168, 255, 0.4);
+        }
+
+        .gesture-feedback.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .gesture-feedback.success {
+            border-color: var(--success-green);
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 60px rgba(0, 255, 136, 0.4);
+        }
+
+        body.cinema-mode .gesture-feedback {
+            background: rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .fullscreen-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .fullscreen-media {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 0 100px rgba(0, 168, 255, 0.3);
+        }
+
+        .news-article-view {
+            display: flex;
+            max-width: 1200px;
+            max-height: 90vh;
+            width: 90%;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 100px rgba(0, 168, 255, 0.3);
+        }
+
+        .news-article-image {
+            width: 50%;
+            object-fit: cover;
+            min-height: 100%;
+        }
+
+        .news-article-content {
+            width: 50%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .news-article-header {
+            margin-bottom: 24px;
+        }
+
+        .news-article-category {
+            color: var(--accent-blue);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .news-article-title {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #b0c4de 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .news-article-meta {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .news-article-excerpt {
+            color: var(--text-primary);
+            font-size: 18px;
+            line-height: 1.8;
+            flex: 1;
+        }
+
+        .news-article-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .news-article-view {
+                flex-direction: column;
+            }
+            .news-article-image,
+            .news-article-content {
+                width: 100%;
+            }
+            .news-article-image {
+                height: 300px;
+                min-height: auto;
+            }
+        }
+
+        .close-fullscreen {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .close-fullscreen:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .instructions-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 26, 0.95);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .instructions-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .instructions-content {
+            max-width: 800px;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .instructions-content h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructions-content p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .gesture-demo {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .demo-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .demo-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 168, 255, 0.3);
+        }
+
+        .demo-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .demo-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: white;
+        }
+
+        .demo-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .start-btn {
+            padding: 16px 48px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 20px rgba(0, 168, 255, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 168, 255, 0.6);
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            z-index: 50;
+            transition: all 0.5s ease;
+        }
+
+        kbd {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-family: monospace;
+            margin: 0 4px;
+        }
+
+        .media-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0, 168, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">INITIALIZING NEWS READER</div>
+        <div class="loading-subtext">Loading MediaPipe Hand Tracking...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div class="instructions-overlay" id="instructionsOverlay">
+        <div class="instructions-content">
+            <h2>🗞️ NEO-GENESIS NEWS</h2>
+            <p>Gesture-controlled news reader with 3D carousel. Browse latest news from Gazzetta, Repubblica, Il Fatto Quotidiano and L'Équipe. Scroll or use hand gestures to navigate.</p>
+            
+            <div class="gesture-demo">
+                <div class="demo-item">
+                    <div class="demo-icon">👌</div>
+                    <div class="demo-title">Pinch (Thumb+Index)</div>
+                    <div class="demo-desc">Hold 0.8s → Next article</div>
+                </div>
+                <div class="demo-item">
+                    <div class="demo-icon">✋</div>
+                    <div class="demo-title">Open Palm</div>
+                    <div class="demo-desc">Hold 0.8s → Previous article</div>
+                </div>
+                <div class="demo-item">
+                    <div class="demo-icon">✊</div>
+                    <div class="demo-title">Closed Fist</div>
+                    <div class="demo-desc">Hold 0.8s → Close article</div>
+                </div>
+                <div class="demo-item">
+                    <div class="demo-icon">🖱️</div>
+                    <div class="demo-title">Scroll Navigation</div>
+                    <div class="demo-desc">Mouse wheel → Browse news</div>
+                </div>
+            </div>
+            
+            <button class="start-btn" onclick="startExperience()">Start Reading</button>
+        </div>
+    </div>
+
+    <button class="cinema-toggle" onclick="toggleCinemaMode()" id="cinemaToggle" title="Toggle Cinema Mode">
+        <span class="cinema-icon">🎬</span>
+        <span id="cinemaText">CINEMA MODE</span>
+    </button>
+
+    <header class="header">
+        <h1>NEO-GENESIS NEWS</h1>
+        <div class="subtitle">
+            <span class="status-indicator off" id="statusIndicator"></span>
+            <span id="statusText">CAMERA OFF - SCROLL/KEYBOARD MODE</span>
+        </div>
+    </header>
+
+    <!-- Gesture HUD Overlay -->
+    <div class="gesture-hud" id="gestureHud">
+        <div class="gesture-ring" id="gestureRing"></div>
+        <div class="gesture-progress" id="gestureProgress"></div>
+    </div>
+
+    <div class="gallery-container">
+        <div class="carousel" id="carousel"></div>
+    </div>
+
+    <div class="gesture-feedback" id="gestureFeedback"></div>
+
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <button class="close-fullscreen" onclick="closeFullscreen()">×</button>
+        <div id="fullscreenContainer"></div>
+    </div>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+        <div class="scroll-icon">
+            <div class="scroll-wheel"></div>
+        </div>
+        <div class="scroll-text">Scroll for News</div>
+    </div>
+
+    <div class="gesture-bar">
+        <div class="gesture-item" id="gesturePinch">
+            <div class="gesture-icon">👌</div>
+            <span>PINCH = NEXT</span>
+        </div>
+        <div class="gesture-divider"></div>
+        <div class="gesture-item" id="gesturePalm">
+            <div class="gesture-icon">✋</div>
+            <span>PALM = BACK</span>
+        </div>
+        <div class="gesture-divider"></div>
+        <div class="gesture-item" id="gestureFist">
+            <div class="gesture-icon">✊</div>
+            <span>FIST = CLOSE</span>
+        </div>
+    </div>
+
+    <div class="keyboard-hint">
+        <kbd>←</kbd> <kbd>→</kbd> Navigate • <kbd>Scroll</kbd> Wheel • <kbd>C</kbd> Cinema • <kbd>Space</kbd> Camera • <kbd>ESC</kbd> Exit
+    </div>
+
+    <div class="camera-module" id="cameraModule">
+        <div class="camera-header">
+            <div class="camera-label">
+                <span class="recording-dot"></span>
+                <span id="cameraLabelText">CAMERA FEED</span>
+            </div>
+            <div class="fps-counter" id="fpsCounter">-- FPS</div>
+        </div>
+        <div class="camera-feed">
+            <video id="input_video" style="display:none"></video>
+            <canvas id="output_canvas"></canvas>
+            <div class="camera-off-overlay">CAMERA DISABLED</div>
+        </div>
+        <button class="camera-toggle-btn" onclick="toggleCamera()" id="cameraToggleBtn">
+            <span id="cameraBtnIcon">🎥</span>
+            <span id="cameraBtnText">ENABLE CAMERA</span>
+        </button>
+        <div class="gesture-status" id="gestureStatus">Click to enable camera or use scroll/mouse</div>
+    </div>
+
+    <script>
+        const newsItems = [
+            {
+                id: 1,
+                title: "Europa League: Roma pareggia con Ziolkowski",
+                category: "Europa League",
+                source: "Gazzetta dello Sport",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-blue-600 to-cyan-400",
+                src: "https://images.unsplash.com/photo-1522778119026-d647f0565c6a?w=800&q=80",
+                excerpt: "La Roma pareggia in trasferta contro il Panathinaikos, con il primo gol in giallorosso di Ziolkowski. Nel frattempo il Genk si porta in vantaggio nella sua partita."
+            },
+            {
+                id: 2,
+                title: "L'ex preparatore di Conte difende il suo metodo",
+                category: "Serie A",
+                source: "Gazzetta dello Sport",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-sky-500 to-blue-300",
+                src: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=80",
+                excerpt: "L'ex preparatore atletico di Antonio Conte difende il lavoro svolto al Napoli, sottolineando come con il suo metodo ci siano stati pochissimi infortuni."
+            },
+            {
+                id: 3,
+                title: "Ferrari: il tesoretto della SF-26 dopo 174 giri",
+                category: "Formula 1",
+                source: "Gazzetta dello Sport",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-red-500 to-orange-400",
+                src: "https://images.unsplash.com/photo-1541447270888-83e8494f9c08?w=800&q=80",
+                excerpt: "La Ferrari ha completato un'intensa sessione di test con la nuova SF-26, accumulando 174 giri tra Lewis Hamilton e Charles Leclerc."
+            },
+            {
+                id: 4,
+                title: "Courier analizza Sinner: quasi perfetto",
+                category: "Tennis",
+                source: "Gazzetta dello Sport",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-emerald-500 to-teal-400",
+                src: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&q=80",
+                excerpt: "L'ex campione Jim Courier analizza il momento di Jannik Sinner, definendolo quasi perfetto, ma sottolinea come Alcaraz conosca il modo per fermarlo."
+            },
+            {
+                id: 5,
+                title: "Panathinaikos-Roma 1-1: gol di Ziolkowski",
+                category: "Europa League",
+                source: "Gazzetta dello Sport",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-purple-600 to-pink-400",
+                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
+                excerpt: "La Roma pareggia 1-1 in trasferta contro il Panathinaikos. Il gol giallorosso arriva su colpo di testa in tuffo di Ziolkowski."
+            },
+            {
+                id: 6,
+                title: "Trump: Putin accetta tregua di 7 giorni",
+                category: "Politica Internazionale",
+                source: "Repubblica",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-orange-600 to-rose-400",
+                src: "https://images.unsplash.com/photo-1523995462485-3d171b5c8fa9?w=800&q=80",
+                excerpt: "Donald Trump annuncia che Vladimir Putin ha accettato di non attaccare le città ucraine per una settimana a causa del gelo. Zelensky ringrazia."
+            },
+            {
+                id: 7,
+                title: "Tregua energetica fa sperare Kiev",
+                category: "Ucraina",
+                source: "Repubblica",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-indigo-600 to-cyan-500",
+                src: "https://images.unsplash.com/photo-1644336977437-8dd78e40057f?w=800&q=80",
+                excerpt: "Emergono nuovi segnali di una possibile tregua energetica che potrebbe portare alla sospensione degli attacchi alle infrastrutture critiche."
+            },
+            {
+                id: 8,
+                title: "Trump annuncia tregua in Ucraina per il freddo",
+                category: "Il Mondo in Fiamme",
+                source: "Il Fatto Quotidiano",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-rose-600 to-orange-400",
+                src: "https://images.unsplash.com/photo-1572949791660-6626e0e8d482?w=800&q=80",
+                excerpt: "Durante la riunione di Gabinetto alla Casa Bianca, Donald Trump ha annunciato una tregua di 7 giorni in Ucraina per via del gelo record."
+            },
+            {
+                id: 9,
+                title: "Barbero e D'Orsi: 3500 persone al Palasport",
+                category: "Il Dibattito",
+                source: "Il Fatto Quotidiano",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-violet-600 to-fuchsia-400",
+                src: "https://images.unsplash.com/photo-1544531586-fde5298cdd40?w=800&q=80",
+                excerpt: "In 3500 persone hanno affollato il Palazzetto Gianni Asti di Torino per ascoltare il dialogo tra Alessandro Barbero e Marco D'Orsi."
+            },
+            {
+                id: 10,
+                title: "Lille valide son billet pour les play-offs",
+                category: "Ligue Europa",
+                source: "L'Équipe",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-red-600 to-amber-400",
+                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
+                excerpt: "Le LOSC termine la phase de Ligue Europa sur une victoire 1-0 contre Fribourg grâce à un but d'Olivier Giroud. Les Dogues joueront les barrages."
+            },
+            {
+                id: 11,
+                title: "Lyon termine premier de la phase de ligue",
+                category: "Ligue Europa",
+                source: "L'Équipe",
+                date: "29 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-red-700 to-white",
+                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
+                excerpt: "L'Olympique Lyonnais s'impose 4-2 contre le PAOK Salonique et termine premier de la phase de Ligue Europa. À 17 ans, Himbert bat un record."
+            }
+        ];
+
+        let currentIndex = 0;
+        let isTransitioning = false;
+        let isCinemaMode = false;
+        let isCameraOn = false;
+        let camera = null;
+        let gestureState = {
+            pinchStartTime: 0,
+            palmStartTime: 0,
+            fistStartTime: 0,
+            pointStartTime: 0,
+            lastGesture: null,
+            gestureHoldThreshold: 800,
+            cooldown: false,
+            progress: 0
+        };
+
+        // Scroll state
+        let scrollAccumulator = 0;
+        let scrollThreshold = 50;
+        let lastScrollTime = 0;
+        let scrollCooldown = 300;
+
+        const carousel = document.getElementById('carousel');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const progressFill = document.getElementById('progressFill');
+        const gestureStatus = document.getElementById('gestureStatus');
+        const gestureFeedback = document.getElementById('gestureFeedback');
+        const instructionsOverlay = document.getElementById('instructionsOverlay');
+        const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+        const fullscreenContainer = document.getElementById('fullscreenContainer');
+        const cinemaText = document.getElementById('cinemaText');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const cameraLabelText = document.getElementById('cameraLabelText');
+        const fpsCounter = document.getElementById('fpsCounter');
+        const cameraBtnIcon = document.getElementById('cameraBtnIcon');
+        const cameraBtnText = document.getElementById('cameraBtnText');
+        const gestureRing = document.getElementById('gestureRing');
+        const gestureProgress = document.getElementById('gestureProgress');
+        const gestureHud = document.getElementById('gestureHud');
+
+        function initGallery() {
+            carousel.innerHTML = '';
+            newsItems.forEach((news, index) => {
+                const card = createCard(news, index);
+                carousel.appendChild(card);
+            });
+            updateCarousel();
+        }
+
+        function createCard(news, index) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.index = index;
+            
+            const isLive = news.isLive;
+            const liveBadge = isLive ? '<span class="media-type-badge">● LIVE</span>' : '<span class="media-type-badge">📰 NEWS</span>';
+            const sourceBadge = `<span style="color: var(--accent-blue); font-size: 11px; margin-left: 8px;">${news.source}</span>`;
+
+            card.innerHTML = `
+                <div class="media-container">
+                    <img class="card-image" src="${news.src}" alt="${news.title}">
+                    ${isLive ? '<div class="video-indicator">BREAKING</div>' : ''}
+                    <div class="play-overlay"><div class="play-icon"></div></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-series">${news.category} ${liveBadge} ${sourceBadge}</div>
+                    <h2 class="card-title">${news.title}</h2>
+                    <div class="card-details">
+                        ${news.date}<br>
+                        ${news.excerpt}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="openFullscreen(${index})">
+                            <span>📖</span> READ
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(news.title)}', '_blank')">
+                            <span>🔗</span> SOURCE
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function toggleCinemaMode() {
+            isCinemaMode = !isCinemaMode;
+            document.body.classList.toggle('cinema-mode');
+            
+            if (isCinemaMode) {
+                cinemaText.textContent = 'EXIT CINEMA';
+                showFeedback('CINEMA MODE ON');
+            } else {
+                cinemaText.textContent = 'CINEMA MODE';
+                showFeedback('CINEMA MODE OFF');
+            }
+        }
+
+        async function toggleCamera() {
+            if (!camera) {
+                await initCamera();
+            }
+            
+            isCameraOn = !isCameraOn;
+            
+            if (isCameraOn) {
+                document.body.classList.remove('camera-off');
+                cameraBtnIcon.textContent = '🚫';
+                cameraBtnText.textContent = 'DISABLE CAMERA';
+                cameraLabelText.textContent = 'CAMERA FEED';
+                statusIndicator.classList.remove('off');
+                statusIndicator.classList.add('active');
+                statusText.textContent = 'HAND TRACKING ACTIVE';
+                gestureStatus.textContent = 'Initializing gesture detection...';
+                gestureHud.style.opacity = '1';
+                
+                try {
+                    await camera.start();
+                    fpsCounter.textContent = '90 FPS';
+                    showFeedback('CAMERA ON');
+                } catch (err) {
+                    console.error('Camera error:', err);
+                    isCameraOn = false;
+                    document.body.classList.add('camera-off');
+                    cameraBtnIcon.textContent = '🎥';
+                    cameraBtnText.textContent = 'ENABLE CAMERA';
+                    statusIndicator.classList.remove('active');
+                    statusIndicator.classList.add('off');
+                    statusText.textContent = 'CAMERA OFF - SCROLL/KEYBOARD MODE';
+                    gestureStatus.textContent = 'Camera denied - use scroll/mouse';
+                    alert('Camera access denied. Please allow camera access or use mouse/keyboard controls.');
+                }
+            } else {
+                document.body.classList.add('camera-off');
+                cameraBtnIcon.textContent = '🎥';
+                cameraBtnText.textContent = 'ENABLE CAMERA';
+                cameraLabelText.textContent = 'CAMERA OFF';
+                statusIndicator.classList.remove('active');
+                statusIndicator.classList.add('off');
+                statusText.textContent = 'CAMERA OFF - SCROLL/KEYBOARD MODE';
+                fpsCounter.textContent = '-- FPS';
+                gestureStatus.textContent = 'Camera disabled - use scroll/mouse';
+                gestureHud.style.opacity = '0.3';
+                gestureRing.classList.remove('active', 'pinch', 'palm', 'fist');
+                gestureProgress.classList.remove('active');
+                gestureProgress.style.background = `conic-gradient(var(--accent-blue) 0%, transparent 0%)`;
+                
+                // Reset gesture items
+                document.querySelectorAll('.gesture-item').forEach(item => item.classList.remove('active'));
+                
+                if (camera) {
+                    camera.stop();
+                }
+                showFeedback('CAMERA OFF');
+            }
+        }
+
+        async function initCamera() {
+            const videoElement = document.getElementById('input_video');
+            const canvasElement = document.getElementById('output_canvas');
+            const canvasCtx = canvasElement.getContext('2d');
+
+            const hands = new Hands({locateFile: (file) => {
+                return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+            }});
+
+            hands.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.6,
+                minTrackingConfidence: 0.5
+            });
+
+            hands.onResults((results) => {
+                if (!isCameraOn) return;
+                
+                canvasCtx.save();
+                canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+                
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    updateStatus('HAND DETECTED - TRACKING');
+                    statusIndicator.classList.add('active');
+                    
+                    for (const landmarks of results.multiHandLandmarks) {
+                        drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {
+                            color: 'rgba(0, 168, 255, 0.5)',
+                            lineWidth: 2
+                        });
+                        drawLandmarks(canvasCtx, landmarks, {
+                            color: '#00a8ff',
+                            lineWidth: 1,
+                            radius: 3
+                        });
+                        detectGestures(landmarks);
+                    }
+                } else {
+                    updateStatus('WAITING FOR HAND...');
+                    statusIndicator.classList.remove('active');
+                    resetGestureState();
+                    hideGestureFeedback();
+                }
+                canvasCtx.restore();
+            });
+
+            camera = new Camera(videoElement, {
+                onFrame: async () => {
+                    if (isCameraOn) {
+                        await hands.send({image: videoElement});
+                    }
+                },
+                width: 320,
+                height: 240
+            });
+        }
+
+        function resetGestureState() {
+            gestureState.pinchStartTime = 0;
+            gestureState.palmStartTime = 0;
+            gestureState.fistStartTime = 0;
+            gestureState.pointStartTime = 0;
+            gestureState.progress = 0;
+            gestureState.lastGesture = null;
+            
+            gestureRing.classList.remove('active', 'pinch', 'palm', 'fist');
+            gestureProgress.classList.remove('active');
+            gestureProgress.style.background = `conic-gradient(var(--accent-blue) 0%, transparent 0%)`;
+            
+            document.querySelectorAll('.gesture-item').forEach(item => item.classList.remove('active'));
+        }
+
+        function hideGestureFeedback() {
+            gestureRing.classList.remove('active');
+            gestureProgress.classList.remove('active');
+            document.querySelectorAll('.gesture-item').forEach(item => item.classList.remove('active'));
+        }
+
+        function updateCarousel() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.classList.remove('center', 'left-1', 'left-2', 'right-1', 'right-2', 'hidden');
+                
+                const diff = index - currentIndex;
+                
+                if (diff === 0) {
+                    card.classList.add('center');
+                    playVideo(card);
+                } else if (diff === -1) {
+                    card.classList.add('left-1');
+                    pauseVideo(card);
+                } else if (diff === -2) {
+                    card.classList.add('left-2');
+                    pauseVideo(card);
+                } else if (diff === 1) {
+                    card.classList.add('right-1');
+                    pauseVideo(card);
+                } else if (diff === 2) {
+                    card.classList.add('right-2');
+                    pauseVideo(card);
+                } else {
+                    card.classList.add('hidden');
+                    pauseVideo(card);
+                }
+            });
+        }
+
+        function playVideo(card) {
+            const video = card.querySelector('video');
+            if (video && video.paused) {
+                video.play().catch(e => console.log('Autoplay prevented:', e));
+            }
+        }
+
+        function pauseVideo(card) {
+            const video = card.querySelector('video');
+            if (video && !video.paused) {
+                video.pause();
+            }
+        }
+
+        function nextSlide() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            currentIndex = (currentIndex + 1) % newsItems.length;
+            updateCarousel();
+            showFeedback('NEXT', true);
+            setTimeout(() => isTransitioning = false, 800);
+        }
+
+        function prevSlide() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            currentIndex = (currentIndex - 1 + newsItems.length) % newsItems.length;
+            updateCarousel();
+            showFeedback('PREVIOUS', true);
+            setTimeout(() => isTransitioning = false, 800);
+        }
+
+        function showFeedback(text, success = false) {
+            gestureFeedback.textContent = text;
+            gestureFeedback.classList.add('show');
+            if (success) {
+                gestureFeedback.classList.add('success');
+            }
+            setTimeout(() => {
+                gestureFeedback.classList.remove('show', 'success');
+            }, 1000);
+        }
+
+        function openFullscreen(index) {
+            const news = newsItems[index !== undefined ? index : currentIndex];
+            fullscreenContainer.innerHTML = '';
+            
+            const articleView = document.createElement('div');
+            articleView.className = 'news-article-view';
+            
+            articleView.innerHTML = `
+                <img class="news-article-image" src="${news.src}" alt="${news.title}">
+                <div class="news-article-content">
+                    <div class="news-article-header">
+                        <div class="news-article-category">${news.category}</div>
+                        <h2 class="news-article-title">${news.title}</h2>
+                        <div class="news-article-meta">
+                            📰 ${news.source} • 📅 ${news.date} ${news.isLive ? ' • 🔴 LIVE' : ''}
+                        </div>
+                    </div>
+                    <div class="news-article-excerpt">
+                        ${news.excerpt}
+                    </div>
+                    <div class="news-article-actions">
+                        <button class="btn btn-primary" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(news.title + ' ' + news.source)}', '_blank')">
+                            <span>🔗</span> READ FULL ARTICLE
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeFullscreen()">
+                            <span>✕</span> CLOSE
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            fullscreenContainer.appendChild(articleView);
+            fullscreenOverlay.classList.add('active');
+            showFeedback('READING MODE');
+        }
+
+        function closeFullscreen() {
+            fullscreenOverlay.classList.remove('active');
+            const video = fullscreenContainer.querySelector('video');
+            if (video) video.pause();
+        }
+
+        function detectGestures(landmarks) {
+            if (isTransitioning || gestureState.cooldown || !isCameraOn) return;
+
+            const now = Date.now();
+            
+            const thumbTip = landmarks[4];
+            const indexTip = landmarks[8];
+            const middleTip = landmarks[12];
+            const ringTip = landmarks[16];
+            const pinkyTip = landmarks[20];
+            const indexPip = landmarks[6];
+            const middlePip = landmarks[10];
+            const ringPip = landmarks[14];
+            const pinkyPip = landmarks[18];
+
+            const pinchDistance = Math.sqrt(
+                Math.pow(thumbTip.x - indexTip.x, 2) + 
+                Math.pow(thumbTip.y - indexTip.y, 2)
+            );
+
+            const indexExtended = indexTip.y < indexPip.y;
+            const middleExtended = middleTip.y < middlePip.y;
+            const ringExtended = ringTip.y < ringPip.y;
+            const pinkyExtended = pinkyTip.y < pinkyPip.y;
+            const allFingersExtended = indexExtended && middleExtended && ringExtended && pinkyExtended;
+            const allFingersClosed = !indexExtended && !middleExtended && !ringExtended && !pinkyExtended;
+            const isPinching = pinchDistance < 0.08;
+
+            let currentGesture = null;
+            
+            if (isPinching) currentGesture = 'PINCH';
+            else if (allFingersExtended) currentGesture = 'PALM';
+            else if (allFingersClosed) currentGesture = 'FIST';
+
+            // Update gesture ring and progress
+            if (currentGesture) {
+                gestureRing.classList.add('active');
+                gestureProgress.classList.add('active');
+                gestureRing.classList.remove('pinch', 'palm', 'fist');
+                
+                document.querySelectorAll('.gesture-item').forEach(item => item.classList.remove('active'));
+                
+                if (currentGesture === 'PINCH') {
+                    gestureRing.classList.add('pinch');
+                    document.getElementById('gesturePinch').classList.add('active');
+                } else if (currentGesture === 'PALM') {
+                    gestureRing.classList.add('palm');
+                    document.getElementById('gesturePalm').classList.add('active');
+                } else if (currentGesture === 'FIST') {
+                    gestureRing.classList.add('fist');
+                    document.getElementById('gestureFist').classList.add('active');
+                }
+            }
+
+            if (currentGesture !== gestureState.lastGesture) {
+                resetGestureState();
+                gestureState.lastGesture = currentGesture;
+                return;
+            }
+
+            if (!currentGesture) return;
+
+            if (currentGesture === 'PINCH') {
+                if (gestureState.pinchStartTime === 0) gestureState.pinchStartTime = now;
+                const elapsed = now - gestureState.pinchStartTime;
+                const progress = Math.min(100, (elapsed / gestureState.gestureHoldThreshold) * 100);
+                
+                // Update progress ring
+                gestureProgress.style.background = `conic-gradient(var(--success-green) ${progress * 3.6}deg, transparent 0deg)`;
+                updateStatus(`NEXT: ${Math.floor(progress)}% - HOLD PINCH`);
+                
+                if (elapsed > gestureState.gestureHoldThreshold) {
+                    triggerCooldown();
+                    gestureState.pinchStartTime = 0;
+                    nextSlide();
+                }
+            }
+            else if (currentGesture === 'PALM') {
+                if (gestureState.palmStartTime === 0) gestureState.palmStartTime = now;
+                const elapsed = now - gestureState.palmStartTime;
+                const progress = Math.min(100, (elapsed / gestureState.gestureHoldThreshold) * 100);
+                
+                gestureProgress.style.background = `conic-gradient(var(--accent-blue) ${progress * 3.6}deg, transparent 0deg)`;
+                updateStatus(`BACK: ${Math.floor(progress)}% - HOLD PALM`);
+                
+                if (elapsed > gestureState.gestureHoldThreshold) {
+                    triggerCooldown();
+                    gestureState.palmStartTime = 0;
+                    prevSlide();
+                }
+            }
+            else if (currentGesture === 'FIST') {
+                if (gestureState.fistStartTime === 0) gestureState.fistStartTime = now;
+                const elapsed = now - gestureState.fistStartTime;
+                const progress = Math.min(100, (elapsed / gestureState.gestureHoldThreshold) * 100);
+                
+                gestureProgress.style.background = `conic-gradient(var(--danger-red) ${progress * 3.6}deg, transparent 0deg)`;
+                updateStatus(`CLOSE: ${Math.floor(progress)}% - HOLD FIST`);
+                
+                if (elapsed > gestureState.gestureHoldThreshold) {
+                    triggerCooldown();
+                    gestureState.fistStartTime = 0;
+                    if (fullscreenOverlay.classList.contains('active')) {
+                        closeFullscreen();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            }
+        }
+
+        function triggerCooldown() {
+            gestureState.cooldown = true;
+            gestureRing.classList.remove('active');
+            gestureProgress.classList.remove('active');
+            gestureProgress.style.background = `conic-gradient(var(--accent-blue) 0%, transparent 0%)`;
+            document.querySelectorAll('.gesture-item').forEach(item => item.classList.remove('active'));
+            
+            setTimeout(() => {
+                gestureState.cooldown = false;
+                resetGestureState();
+            }, 1000);
+        }
+
+        function updateStatus(text) {
+            gestureStatus.textContent = text;
+            gestureStatus.classList.add('active');
+        }
+
+        // SCROLL NAVIGATION - NEW FEATURE
+        function handleScroll(e) {
+            const now = Date.now();
+            if (now - lastScrollTime < scrollCooldown) return;
+            
+            scrollAccumulator += e.deltaY;
+            
+            if (Math.abs(scrollAccumulator) > scrollThreshold) {
+                lastScrollTime = now;
+                
+                if (scrollAccumulator > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+                
+                scrollAccumulator = 0;
+            }
+        }
+
+        function startExperience() {
+            instructionsOverlay.classList.remove('active');
+            loadingScreen.classList.add('hidden');
+            document.body.classList.add('camera-off');
+        }
+
+        // Event Listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'Escape') {
+                if (fullscreenOverlay.classList.contains('active')) {
+                    closeFullscreen();
+                } else if (isCinemaMode) {
+                    toggleCinemaMode();
+                }
+            }
+            if (e.key === 'c' || e.key === 'C') toggleCinemaMode();
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                toggleCamera();
+            }
+            if (e.key === 'Enter') openFullscreen();
+        });
+
+        // Scroll wheel navigation
+        document.addEventListener('wheel', handleScroll, { passive: true });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.gallery-container') && 
+                !e.target.closest('.card-actions') && 
+                !e.target.closest('.cinema-toggle') && 
+                !e.target.closest('.camera-toggle-btn')) {
+                const rect = carousel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                if (x < rect.width / 3) prevSlide();
+                else if (x > rect.width * 2 / 3) nextSlide();
+                else if (!fullscreenOverlay.classList.contains('active')) openFullscreen();
+            }
+        });
+
+        // Initialize
+        initGallery();
+        
+        // Simulate loading progress
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 10;
+            progressFill.style.width = `${progress}%`;
+            if (progress >= 100) {
+                clearInterval(progressInterval);
+                setTimeout(() => {
+                    loadingScreen.classList.add('hidden');
+                    instructionsOverlay.classList.add('active');
+                    document.body.classList.add('camera-off');
+                }, 500);
+            }
+        }, 100);
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
