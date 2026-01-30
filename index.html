@@ -147,12 +147,21 @@
             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
         }
 
-        body.cinema-mode .card.center {
+body.cinema-mode .card.news.center {
             border-width: 3px;
-            box-shadow:
+            box-shadow: 
                 0 0 80px rgba(0, 168, 255, 0.6),
                 inset 0 0 60px rgba(0, 168, 255, 0.2);
             transform: translateZ(150px) scale(1.05);
+        }
+
+        body.cinema-mode .card.live.center {
+            border-width: 3px;
+            box-shadow: 
+                0 0 100px rgba(255, 149, 0, 0.7),
+                inset 0 0 80px rgba(255, 149, 0, 0.3);
+            transform: translateZ(150px) scale(1.05);
+            animation: livePulse 2s ease-in-out infinite;
         }
 
         body.camera-off .gesture-bar,
@@ -566,6 +575,153 @@
         .card-details::-webkit-scrollbar-thumb {
             background: rgba(0, 168, 255, 0.3);
             border-radius: 2px;
+        }
+
+        /* ============================================
+           CARD COLOR THEMES - Blue for News, Orange for Live
+           ============================================ */
+
+        :root {
+            --news-primary: #00a8ff;
+            --news-glow: rgba(0, 168, 255, 0.6);
+            --news-border: rgba(0, 168, 255, 0.3);
+            --news-bg: rgba(0, 168, 255, 0.1);
+            
+            --live-primary: #ff9500;
+            --live-glow: rgba(255, 149, 0, 0.6);
+            --live-border: rgba(255, 149, 0, 0.3);
+            --live-bg: rgba(255, 149, 0, 0.1);
+            --live-dark: rgba(255, 100, 0, 0.9);
+        }
+
+        /* Regular News Cards - Blue Theme */
+        .card.news {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card.news.center {
+            border: 2px solid var(--news-primary);
+            box-shadow: 
+                0 0 50px rgba(0, 168, 255, 0.3),
+                inset 0 0 40px rgba(0, 168, 255, 0.1);
+        }
+
+        .card.news .card-series {
+            color: var(--news-primary);
+        }
+
+        .card.news .news-badge {
+            background: var(--news-bg);
+            color: var(--news-primary);
+            border: 1px solid var(--news-border);
+        }
+
+        .card.news .source-badge {
+            color: var(--news-primary);
+        }
+
+        .card.news .btn-news {
+            background: var(--news-primary);
+            box-shadow: 0 4px 20px rgba(0, 168, 255, 0.4);
+        }
+
+        .card.news .btn-news:hover {
+            box-shadow: 0 6px 30px rgba(0, 168, 255, 0.6);
+        }
+
+        .card.news .video-indicator {
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--news-primary);
+            border: 1px solid var(--news-border);
+        }
+
+        /* Live/Breaking News Cards - Orange Theme */
+        .card.live {
+            border: 1px solid var(--live-border);
+        }
+
+        .card.live.center {
+            border: 2px solid var(--live-primary);
+            box-shadow: 
+                0 0 60px rgba(255, 149, 0, 0.4),
+                inset 0 0 50px rgba(255, 149, 0, 0.15);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(255, 149, 0, 0.4), inset 0 0 50px rgba(255, 149, 0, 0.15);
+            }
+            50% { 
+                box-shadow: 0 0 80px rgba(255, 149, 0, 0.6), inset 0 0 60px rgba(255, 149, 0, 0.2);
+            }
+        }
+
+        .card.live .card-series {
+            color: var(--live-primary);
+        }
+
+        .card.live .live-badge {
+            background: var(--live-bg);
+            color: var(--live-primary);
+            border: 1px solid var(--live-border);
+            animation: badgePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .card.live .source-badge {
+            color: var(--live-primary);
+        }
+
+        .card.live .btn-live {
+            background: linear-gradient(135deg, #ff9500 0%, #ff6b00 100%);
+            box-shadow: 0 4px 20px rgba(255, 149, 0, 0.5);
+        }
+
+        .card.live .btn-live:hover {
+            box-shadow: 0 6px 30px rgba(255, 149, 0, 0.7);
+            background: linear-gradient(135deg, #ffaa00 0%, #ff8000 100%);
+        }
+
+        .card.live .video-indicator {
+            background: var(--live-dark);
+            color: #fff;
+            border: 1px solid var(--live-primary);
+            font-weight: 700;
+            animation: breakingPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes breakingPulse {
+            0%, 100% { 
+                background: var(--live-dark);
+                box-shadow: 0 0 10px rgba(255, 149, 0, 0.5);
+            }
+            50% { 
+                background: rgba(255, 80, 0, 0.95);
+                box-shadow: 0 0 20px rgba(255, 149, 0, 0.8);
+            }
+        }
+
+        /* Hover effects for color themes */
+        .card.news:hover {
+            border-color: rgba(0, 168, 255, 0.5);
+        }
+
+        .card.live:hover {
+            border-color: rgba(255, 149, 0, 0.5);
+        }
+
+        /* Gradient border effect on hover */
+        .card.news.gradient-border::before {
+            background: linear-gradient(135deg, #00a8ff, #00d4ff);
+        }
+
+        .card.live.gradient-border::before {
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
         }
 
         .card-actions {
@@ -1115,6 +1271,27 @@
             margin-top: 24px;
         }
 
+        /* Fullscreen Article View Color Themes */
+        .news-article-view.news {
+            border: 1px solid var(--news-border);
+            box-shadow: 0 0 100px rgba(0, 168, 255, 0.3);
+        }
+
+        .news-article-view.live {
+            border: 2px solid var(--live-primary);
+            box-shadow: 0 0 100px rgba(255, 149, 0, 0.5);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+
+        .news-article-view.news .news-article-category {
+            color: var(--news-primary);
+        }
+
+        .news-article-view.live .news-article-category {
+            color: var(--live-primary);
+            text-shadow: 0 0 20px rgba(255, 149, 0, 0.5);
+        }
+
         @media (max-width: 900px) {
             .news-article-view {
                 flex-direction: column;
@@ -1281,11 +1458,19 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: rgba(0, 168, 255, 0.2);
-            padding: 2px 8px;
+            padding: 3px 10px;
             border-radius: 4px;
             font-size: 10px;
+            font-weight: 600;
             margin-left: 8px;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .source-badge {
+            font-size: 11px;
+            margin-left: 8px;
+            opacity: 0.9;
         }
 
         /* ============================================
@@ -2056,8 +2241,15 @@
             card.dataset.index = index;
 
             const isLive = news.isLive;
-            const liveBadge = isLive ? '<span class="media-type-badge">● LIVE</span>' : '<span class="media-type-badge">📰 NEWS</span>';
-            const sourceBadge = `<span style="color: var(--accent-blue); font-size: 11px; margin-left: 8px;">${news.source}</span>`;
+            // Add live class for orange theme, news class for blue theme
+            if (isLive) {
+                card.classList.add('live');
+            } else {
+                card.classList.add('news');
+            }
+
+            const liveBadge = isLive ? '<span class="media-type-badge live-badge">● LIVE</span>' : '<span class="media-type-badge news-badge">📰 NEWS</span>';
+            const sourceBadge = `<span class="source-badge">${news.source}</span>`;
 
             card.innerHTML = `
                 <div class="media-container">
@@ -2073,7 +2265,7 @@
                         ${news.excerpt}
                     </div>
                     <div class="card-actions">
-                        <button class="btn btn-primary" onclick="openFullscreen(${index})">
+                        <button class="btn btn-primary ${isLive ? 'btn-live' : 'btn-news'}" onclick="openFullscreen(${index})">
                             <span>📖</span> READ
                         </button>
                         <button class="btn btn-secondary" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(news.title)}', '_blank')">
@@ -2315,23 +2507,27 @@
             fullscreenContainer.innerHTML = '';
 
             const articleView = document.createElement('div');
-            articleView.className = 'news-article-view';
+            articleView.className = `news-article-view ${news.isLive ? 'live' : 'news'}`;
+
+            const isLive = news.isLive;
+            const btnClass = isLive ? 'btn-live' : 'btn-news';
+            const categoryColor = isLive ? 'color: var(--live-primary);' : 'color: var(--news-primary);';
 
             articleView.innerHTML = `
                 <img class="news-article-image" src="${news.src}" alt="${news.title}">
                 <div class="news-article-content">
                     <div class="news-article-header">
-                        <div class="news-article-category">${news.category}</div>
+                        <div class="news-article-category" style="${categoryColor}">${news.category} ${isLive ? '<span style="margin-left: 8px; font-size: 12px; opacity: 0.8;">● LIVE</span>' : ''}</div>
                         <h2 class="news-article-title">${news.title}</h2>
                         <div class="news-article-meta">
-                            📰 ${news.source} • 📅 ${news.date} ${news.isLive ? ' • 🔴 LIVE' : ''}
+                            📰 ${news.source} • 📅 ${news.date} ${isLive ? ' • 🔴 LIVE' : ''}
                         </div>
                     </div>
                     <div class="news-article-excerpt">
                         ${news.excerpt}
                     </div>
                     <div class="news-article-actions">
-                        <button class="btn btn-primary" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(news.title + ' ' + news.source)}', '_blank')">
+                        <button class="btn btn-primary ${btnClass}" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(news.title + ' ' + news.source)}', '_blank')">
                             <span>🔗</span> READ FULL ARTICLE
                         </button>
                         <button class="btn btn-secondary" onclick="closeFullscreen()">
@@ -2343,7 +2539,7 @@
 
             fullscreenContainer.appendChild(articleView);
             fullscreenOverlay.classList.add('active');
-            showFeedback('READING MODE');
+            showFeedback(isLive ? '🔴 BREAKING NEWS' : '📰 READING MODE');
         }
 
         function closeFullscreen() {
