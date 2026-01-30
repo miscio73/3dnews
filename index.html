@@ -1940,8 +1940,8 @@ body.cinema-mode .card.news.center {
     <div class="instructions-overlay" id="instructionsOverlay">
         <div class="instructions-content">
             <h2>🗞️ NEO-GENESIS NEWS</h2>
-            <p>Gesture-controlled news reader with 3D carousel. Browse latest news from Gazzetta, Repubblica, Il Fatto
-                Quotidiano and L'Équipe. Scroll or use hand gestures to navigate.</p>
+            <p>Gesture-controlled news reader with 3D carousel. Browse latest news from Gazzetta dello Sport, Repubblica, Il Fatto
+                Quotidiano, L'Équipe and Le Monde. Scroll or use hand gestures to navigate.</p>
 
             <div class="gesture-demo">
                 <div class="demo-item">
@@ -2053,135 +2053,123 @@ body.cinema-mode .card.news.center {
         const newsItems = [
             {
                 id: 1,
-                title: "Europa League: Roma pareggia con Ziolkowski",
-                category: "Europa League",
+                title: "Sinner-Djokovic al 5° set: match epico a Melbourne",
+                category: "Australian Open",
                 source: "Gazzetta dello Sport",
-                date: "29 Gennaio 2026",
+                date: "30 Gennaio 2026",
                 type: "news",
                 isLive: true,
-                color: "from-blue-600 to-cyan-400",
-                src: "https://images.unsplash.com/photo-1522778119026-d647f0565c6a?w=800&q=80",
-                excerpt: "La Roma pareggia in trasferta contro il Panathinaikos, con il primo gol in giallorosso di Ziolkowski. Il polacco segna al 67' minuto con un colpo di testa preciso dopo un cross dalla fascia destra.<br><br>Nel frattempo il Genk si porta in vantaggio nella sua partita contro il Ludogorets, mentre il Bologna occupa la decima posizione in classifica dopo i risultati di stasera. La classifica della fase a gironi prende forma con le ultime giornate decisive.<br><br>Mourinho commenta: 'Siamo soddisfatti del risultato, ma potevamo fare di più. Ziolkowski ha dimostrato di meritare più spazio in squadra.'"
+                color: "from-emerald-500 to-teal-400",
+                src: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&q=80",
+                excerpt: "LIVE dal Rod Laver Arena: Sinner e Djokovic sono al quinto set decisivo dopo una battaglia di oltre 4 ore. Il risultato parziale è 6-3, 3-6, 6-4, 4-6.<br><br>Il match è stato un vero show di tennis, con entrambi i giocatori che hanno dato il massimo. Jannik Sinner ha iniziato forte vincendo il primo set, ma il campione serbo non si è arreso e ha pareggiato i conti nel secondo.<br><br>La tensione è alle stelle per il set decisivo che decreterà il finalista che sfiderà Carlos Alcaraz. Il pubblico australiano è in delirio per questo spettacolo di alto livello."
             },
             {
                 id: 2,
-                title: "L'ex preparatore di Conte difende il suo metodo",
-                category: "Serie A",
+                title: "Champions League: Inter-Bodo, Juve-Galatasaray, Atalanta-Borussia",
+                category: "Champions League",
                 source: "Gazzetta dello Sport",
-                date: "29 Gennaio 2026",
+                date: "30 Gennaio 2026",
                 type: "news",
                 isLive: false,
-                color: "from-sky-500 to-blue-300",
-                src: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&q=80",
-                excerpt: "L'ex preparatore atletico di Antonio Conte difende il lavoro svolto al Napoli, sottolineando come con il suo metodo ci siano stati pochissimi infortuni durante la stagione. I numeri parlano chiaro: rispetto alla media della Serie A, il Napoli ha avuto un tasso di infortuni muscolari drasticamente inferiore.<br><br>Il metodo di preparazione fisica ideato dal tecnico campano ha permesso ai giocatori di mantenere alte prestazioni per tutta la durata del campionato, anche nelle fasi più intensive. La sinergia tra staff medico, preparatori e allenatore ha creato un ambiente ottimale per la gestione delle energie fisiche.<br><br>'Il lavoro che abbiamo fatto a Napoli è stato eclatante', ha dichiarato l'ex preparatore. 'I risultati sono sotto gli occhi di tutti: una squadra che ha disputato due finali di Coppa Italia e ha lottato per lo scudetto fino all'ultima giornata non può che testimoniare la validità del nostro approccio.'"
+                color: "from-blue-600 to-cyan-400",
+                src: "https://images.unsplash.com/photo-1522778119026-d647f0565c6a?w=800&q=80",
+                excerpt: "Sorteggio playoff Champions League: l'Inter affronterà il Bodo Glimt, la Juventus se la vedrà con il Galatasaray di Osimhen, mentre l'Atalanta sfiderà il Borussia Dortmund.<br><br>Le tre squadre italiane hanno evitato lo scontro diretto e ora si preparano per gli spareggi che si disputeranno a febbraio. Il tabellone sembra sorridere soprattutto all'Inter, che ha pescato un avversario alla portata.<br><br>Per la Juve invece attenzione all'ex attaccante napoletano Osimhen, mentre l'Atalanta dovrà fare attenzione alla velocità di Guirassy e compagni."
             },
             {
                 id: 3,
-                title: "Ferrari: il tesoretto della SF-26 dopo 174 giri",
-                category: "Formula 1",
-                source: "Gazzetta dello Sport",
-                date: "29 Gennaio 2026",
+                title: "Mosca sotto la più violenta nevicata degli ultimi 200 anni",
+                category: "Esteri",
+                source: "Repubblica",
+                date: "30 Gennaio 2026",
                 type: "news",
-                isLive: false,
-                color: "from-red-500 to-orange-400",
-                src: "https://images.unsplash.com/photo-1541447270888-83e8494f9c08?w=800&q=80",
-                excerpt: "La Ferrari ha completato un'intensa sessione di test con la nuova SF-26, accumulando 174 giri tra Lewis Hamilton e Charles Leclerc. La squadra di Maranello ha sfruttato al massimo le condizioni meteo favorevoli per raccogliere dati preziosi sulla nuova monoposto.<br><br>Lewis Hamilton, al volante della Ferrari per la prima volta in una sessione ufficiale, ha mostrato grande adattabilità al nuovo ambiente, completando 89 giri con tempi costantemente competitivi. Charles Leclerc ha coperto i restanti 85 giri, fornendo preziosi feedback tecnici agli ingegneri sulla risposta della vettura.<br><br>I dati raccolti indicano una SF-26 più stabile in curva e con un migliore bilanciamento aerodinamico rispetto alla precedente generazione. Il lavoro svolto in galleria del vento sembra dare i suoi frutti, con riduzione significativa del drag sulle rette e migliore downforce nelle curve più impegnative."
+                isLive: true,
+                color: "from-indigo-600 to-cyan-500",
+                src: "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800&q=80",
+                excerpt: "Mosca è paralizzata dalla nevicata più violenta degli ultimi due secoli. Oltre 50 cm di neve sono cadute in poche ore, bloccando traffico, aeroporti e trasporti pubblici.<br><br>Le autorità russe hanno dichiarato lo stato di emergenza nella capitale, chiedendo ai cittadini di rimanere in casa. Centinaia di voli sono stati cancellati all'aeroporto Sheremetyevo.<br><br>La tempesta di neve, alimentata da temperature polari, sta causando disagi enormi alla popolazione. Servizi di emergenza lavorano senza sosta per liberare le strade principali."
             },
             {
                 id: 4,
-                title: "Courier analizza Sinner: quasi perfetto",
-                category: "Tennis",
-                source: "Gazzetta dello Sport",
-                date: "29 Gennaio 2026",
+                title: "Maturità 2026: latino scritto al Classico, storia allo Scientifico",
+                category: "Scuola",
+                source: "Repubblica",
+                date: "30 Gennaio 2026",
                 type: "news",
                 isLive: false,
-                color: "from-emerald-500 to-teal-400",
-                src: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&q=80",
-                excerpt: "L'ex campione Jim Courier analizza il momento di Jannik Sinner, definendolo quasi perfetto, ma sottolinea come Alcaraz conosca il modo per fermarlo. L'analisi dell'americano, vincitore di quattro titoli del Grande Slam negli anni '90, mette in luce i punti di forza del tennista azzurro.<br><br>'Sinner sta giocando un tennis incredibile', afferma Courier. 'La sua capacità di mantenere un livello costante durante tutto il match, combinata con una potenza di fondo campo che pochi possono eguagliare, lo rende un avversario temibilissimo per chiunque.'<br><br>Tuttavia, l'analisi non si ferma ai complimenti. Courier evidenzia come Carlos Alcaraz abbia dimostrato in passato di conoscere il metodo per mettere in difficoltà il trentino: variare il ritmo, utilizzare efficacemente il serve-and-volley e sfruttare le flessioni mentali che ogni giocatore, per quanto forte, può manifestare nei momenti cruciali."
+                color: "from-violet-600 to-fuchsia-400",
+                src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80",
+                excerpt: "Ufficializzate le materie della Maturità 2026: al Liceo Classico torna il latino alla seconda prova scritta, mentre allo Scientifico c'è storia. Matematica sarà all'orale per i classici.<br><br>Il Ministero dell'Istruzione ha reso note le materie per tutti gli indirizzi: al Classico latino scritto e matematica orale, allo Scientifico storia scritta e scienze naturali orali.<br><br>Per gli altri licei: al Linguistico una lingua straniera, all'Artistico storia dell'arte, al Musicale storia della musica. Gli studenti hanno ora i mesi necessari per prepararsi al meglio."
             },
             {
                 id: 5,
-                title: "Panathinaikos-Roma 1-1: gol di Ziolkowski",
-                category: "Europa League",
-                source: "Gazzetta dello Sport",
-                date: "29 Gennaio 2026",
+                title: "Referendum magistratura: Cassazione difende l'autonomia",
+                category: "Giustizia",
+                source: "Il Fatto Quotidiano",
+                date: "30 Gennaio 2026",
                 type: "news",
-                isLive: true,
-                color: "from-purple-600 to-pink-400",
-                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
-                excerpt: "La Roma pareggia 1-1 in trasferta contro il Panathinaikos in una partita combattuta e ricca di emozioni. Il gol giallorosso arriva su colpo di testa in tuffo di Ziolkowski, che sigla così il suo primo gol in maglia giallorossa.<br><br>La partita non è stata semplice per la squadra di Mourinho, che ha dovuto affrontare un avversario aggressivo e ben organizzato. Il Panathinaikos è passato in vantaggio nel primo tempo con un gol su calcio di rigore, costringendo la Roma a inseguire per tutta la ripresa.<br><br>Il pareggio di Ziolkowski al 67' minuto ha ristabilito la parità e ha permesso alla Roma di portare a casa un punto prezioso in chiave qualificazione. Il risultato, sebbene non ottimale, mantiene vive le speranze dei giallorossi per il passaggio del turno nella competizione europea."
+                isLive: false,
+                color: "from-rose-600 to-orange-400",
+                src: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80",
+                excerpt: "Il primo presidente della Cassazione interviene sul referendum: 'L'autonomia della magistratura resti effettiva'. Nordio replica: 'Blasfemo dire che vogliamo limitarla'.<br><br>Nella cerimonia di inaugurazione dell'anno giudiziario, il ministro della Giustizia ha duramente attaccato i detrattori della riforma, definendo 'blasfeme' le tesi contrarie. Il pg Gaeta ha evidenziato lo 'scontro istituzionale a livelli inaccettabili'.<br><br>La polemica sul referendum del 15 febbraio si infiamma con posizioni nette da entrambe le parti. Il fronte del No denuncia un attacco all'indipendenza dei giudici."
             },
             {
                 id: 6,
-                title: "Trump: Putin accetta tregua di 7 giorni",
-                category: "Politica Internazionale",
-                source: "Repubblica",
-                date: "29 Gennaio 2026",
+                title: "Djokovic non muore mai: pareggia e va al 5° set contro Sinner",
+                category: "Australian Open",
+                source: "Il Fatto Quotidiano",
+                date: "30 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-emerald-500 to-teal-400",
+                src: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&q=80",
+                excerpt: "Live dal Melbourne Park: Djokovic vince il quarto set contro Sinner e porta la sfida al quinto decisivo. Un match da antologia tra i due titanis del tennis mondiale.<br><br>Il serbo ha mostrato ancora una volta la sua incredibile tenacia, recuperando un break di svantaggio nel quarto set e vincendolo ai vantaggi. La folla in delirio applaude entrambi i campioni.<br><br>Il vincitore sfiderà Carlos Alcaraz in finale, dopo che lo spagnolo ha sconfitto Zverev in una maratona di 5 ore e 27 minuti."
+            },
+            {
+                id: 7,
+                title: "Alcaraz batte Zverev in 5h27: finale epica a Melbourne",
+                category: "Open d'Australie",
+                source: "L'Équipe",
+                date: "30 Gennaio 2026",
+                type: "news",
+                isLive: true,
+                color: "from-emerald-500 to-teal-400",
+                src: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&q=80",
+                excerpt: "Un scénario de fou pour une première finale à Melbourne: Carlos Alcaraz bat Alexander Zverev après 5 heures et 27 minutes de combat, un match parmi les plus longs de l'histoire du tournoi.<br><br>L'Espagnol a dû surmonter des crampes épouvantables au quatrième set mais a trouvé les ressources pour revenir et l'emporter 6-7, 3-6, 6-4, 7-6, 6-2. Zverev s'est plaint du medical timeout accordé à son adversaire.<br><br>Alcaraz devient le plus jeune finaliste de l'histoire de l'Open d'Australie et affrontera le vainqueur du match Sinner-Djokovic pour le titre."
+            },
+            {
+                id: 8,
+                title: "Monaco-PSG en play-offs de Champions League",
+                category: "Ligue des Champions",
+                source: "L'Équipe",
+                date: "30 Gennaio 2026",
+                type: "news",
+                isLive: false,
+                color: "from-red-600 to-amber-400",
+                src: "https://images.unsplash.com/photo-1522778119026-d647f0565c6a?w=800&q=80",
+                excerpt: "Le tirage au sort des play-offs de Champions League offre un duel Monaco-PSG. Les deux clubs français s'affronteront pour une place en huitièmes de finale.<br><br>L'AS Monaco, qualifiée via la phase de ligue, affrontera le Paris Saint-Germain, repêché de la même compétition. Un choc 100% français qui garantit la présence d'au moins un club tricolore en huitièmes.<br><br>Les matches aller-retour se joueront les 11/12 et 18/19 février prochains. Les vainqueurs rejoindront les huitièmes de finale contre les clubs directement qualifiés."
+            },
+            {
+                id: 9,
+                title: "Trump propose Kevin Warsh à la tête de la Fed",
+                category: "International",
+                source: "Le Monde",
+                date: "30 Gennaio 2026",
                 type: "news",
                 isLive: true,
                 color: "from-orange-600 to-rose-400",
                 src: "https://images.unsplash.com/photo-1523995462485-3d171b5c8fa9?w=800&q=80",
-                excerpt: "Donald Trump annuncia che Vladimir Putin ha accettato di non attaccare le città ucraine per una settimana a causa del gelo. Zelensky ringrazia pubblicamente per questa tregua umanitaria.<br><br>L'annuncio, arrivato durante una conferenza stampa alla Casa Bianca, segna una svolta importante nelle dinamiche del conflitto. Il presidente americano ha spiegato che la tregua è stata concordata per permettere alle popolazioni civili di far fronte alle temperature glaciali che stanno colpendo la regione.<br><br>Il presidente ucraino Zelensky, nel suo discorso serale, ha espresso gratitudine per l'iniziativa ma ha anche sollecitato una tregua più duratura che vada oltre le ragioni climatiche. 'Una settimana di tregua è importante', ha dichiarato, 'ma quello di cui abbiamo bisogno è una pace duratura e una cessazione completa delle ostilità.'"
-            },
-            {
-                id: 7,
-                title: "Tregua energetica fa sperare Kiev",
-                category: "Ucraina",
-                source: "Repubblica",
-                date: "29 Gennaio 2026",
-                type: "news",
-                isLive: false,
-                color: "from-indigo-600 to-cyan-500",
-                src: "https://images.unsplash.com/photo-1644336977437-8dd78e40057f?w=800&q=80",
-                excerpt: "Emergono nuovi segnali di una possibile tregua energetica che potrebbe portare alla sospensione degli attacchi alle infrastrutture critiche in Ucraina. Le trattative, condotte tramite mediatori internazionali, sembrano avanzare verso un accordo concreto.<br><br>Fonti diplomatiche rivelano che sia Kiev che Mosca sarebbero disponibili a un patto che preveda la protezione delle centrali elettriche, delle strutture idriche e delle reti di distribuzione del gas. Una tregua del genere avrebbe un impatto umanitario enorme, soprattutto con l'arrivo delle temperature rigide dell'inverno.<br><br>Gli osservatori internazionali restano cauti, ricordando come accordi simili in passato siano stati violati dopo poche ore. Tuttavia, la pressione della comunità internazionale e le condizioni meteorologiche estreme potrebbero spingere le parti verso un compromesso effettivo e rispettato."
-            },
-            {
-                id: 8,
-                title: "Trump annuncia tregua in Ucraina per il freddo",
-                category: "Il Mondo in Fiamme",
-                source: "Il Fatto Quotidiano",
-                date: "29 Gennaio 2026",
-                type: "news",
-                isLive: true,
-                color: "from-rose-600 to-orange-400",
-                src: "https://images.unsplash.com/photo-1572949791660-6626e0e8d482?w=800&q=80",
-                excerpt: "Durante la riunione di Gabinetto alla Casa Bianca, Donald Trump ha annunciato una tregua di 7 giorni in Ucraina per via del gelo record che sta colpendo l'Europa orientale. L'iniziativa ha suscitato reazioni contrastanti nella comunità internazionale.<br><br>'Il gelo sta uccidendo più persone dei missili in questi giorni', ha dichiarato il presidente americano, sottolineando la necessità immediata di una pausa umanitaria. La tregua, secondo quanto riferito, prevede la sospensione di attacchi aerei e missilistici contro obiettivi civili per consentire alle popolazioni di riscaldarsi e approvvigionarsi.<br><br>Critici politici accusano Trump di strumentalizzare la situazione umanitaria per fini propagandistici. Sostenitori, invece, lodano il tentativo di trovare soluzioni concrete a un conflitto che sembrava stallato. Intanto, le prime ore della tregua sembrano rispettate da entrambe le parti."
-            },
-            {
-                id: 9,
-                title: "Barbero e D'Orsi: 3500 persone al Palasport",
-                category: "Il Dibattito",
-                source: "Il Fatto Quotidiano",
-                date: "29 Gennaio 2026",
-                type: "news",
-                isLive: false,
-                color: "from-violet-600 to-fuchsia-400",
-                src: "https://images.unsplash.com/photo-1544531586-fde5298cdd40?w=800&q=80",
-                excerpt: "In 3500 persone hanno affollato il Palazzetto Gianni Asti di Torino per ascoltare il dialogo tra Alessandro Barbero e Marco D'Orsi. L'evento, organizzato nell'ambito del ciclo 'Il Dibattito' de Il Fatto Quotidiano, ha registrato il tutto esaurito in pochissime ore.<br><br>Barbero e D'Orsi hanno affrontato temi storici, politici e culturali con quel linguaggio accessibile che li contraddistingue, riuscendo a coinvolgere un pubblico eterogeneo composto da studenti, professionisti e semplici appassionati di cultura.<br><br>La serata si è conclusa con una sessione di domande dal pubblico che ha visto decine di persone alzarsi in piedi per porre quesiti su argomenti che spaziavano dalla storia medievale alla geopolitica contemporanea. L'entusiasmo mostrato dai partecipanti conferma il successo di iniziative culturali che sappiano dialogare con il grande pubblico senza banalizzare i contenuti."
+                excerpt: "Donald Trump propose Kevin Warsh pour présider la Federal Reserve. L'ancien gouverneur remplacerait Jerome Powell à la tête de la banque centrale américaine.<br><br>Warsh, 54 ans, a déjà siégé au conseil de la Fed sous l'administration Bush et est considéré comme un 'faucon' modéré sur les taux d'intérêt. Trump l'a présenté comme 'le meilleur de tous les temps'.<br><br>Cette nomination, qui nécessite la confirmation du Sénat, marquerait un virage significatif dans la politique monétaire américaine et pourrait affecter les marchés financiers mondiaux."
             },
             {
                 id: 10,
-                title: "Lille valide son billet pour les play-offs",
-                category: "Ligue Europa",
-                source: "L'Équipe",
-                date: "29 Gennaio 2026",
-                type: "news",
-                isLive: false,
-                color: "from-red-600 to-amber-400",
-                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
-                excerpt: "Le LOSC termine la phase de Ligue Europa sur une victoire 1-0 contre Fribourg grâce à un but d'Olivier Giroud. Les Dogues joueront les barrages. La rete del bomber francese al 78' minuto ha regalato tre punti fondamentali alla squadra del nord della Francia.<br><br>La partita è stata combattuta fino all'ultimo istante, con entrambe le squadre che hanno creato occasioni da gol. Il Lille ha mostrato maggiore determinazione nella fase finale, riuscendo a trovare il vantaggio decisivo quando la partita sembrava indirizzarsi verso un pareggio.<br><br>Con questa vittoria, il LOSC si qualifica per i play-off di Europa League, dove affronterà una squadra retrocessa dalla fase a gironi di Champions League. L'obiettivo resta quello di proseguire nel torneo e cercare di ripetere il cammino europeo delle stagioni precedenti."
-            },
-            {
-                id: 11,
-                title: "Lyon termine premier de la phase de ligue",
-                category: "Ligue Europa",
-                source: "L'Équipe",
-                date: "29 Gennaio 2026",
+                title: "En Chine, la purge des plus hauts gradés de l'armée par Xi Jinping",
+                category: "Chine",
+                source: "Le Monde",
+                date: "30 Gennaio 2026",
                 type: "news",
                 isLive: false,
                 color: "from-red-700 to-white",
-                src: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800&q=80",
-                excerpt: "L'Olympique Lyonnais s'impose 4-2 contre le PAOK Salonique et termine premier de la phase de Ligue Europa, assicurandosi così un passaggio diretto agli ottavi di finale. À 17 ans, Himbert bat un record diventando il più giovane marcatore nella storia del club in competizioni europee.<br><br>La partita è stata un vero spettacolo calcistico, con sei gol e azioni su entrambe le fasce. Il Lyon ha dimostrato la sua superiorità tecnica, gestendo il vantaggio acquisito nel primo tempo e controllando le ripartenze greche nella ripresa.<br><br>La prestazione di Himbert ha emozionato il pubblico dell'OL Stadium, che ha applaudito a scena aperta il giovane talento al momento della sostituzione. L'allenatore Paulo Fonseca ha commentato: 'Questo ragazzo ha un futuro incredibile davanti a sé. Oggi ha scritto una pagina importante della nostra storia.'"
+                src: "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=800&q=80",
+                excerpt: "L'onde de choc de la purge militaire ordonnée par Xi Jinping continue. Le premier vice-président de la commission militaire centrale, Zhang Youxia, a été arrêté pour 'saper le pouvoir du président'.<br><br>Cette arrestation, qui touche l'un des généraux les plus respectés et expérimentés de l'Armée populaire de libération, interroge après treize ans de 'nettoyage' du président chinois au sein des forces armées.<br><br>Les observateurs internationaux s'inquiètent de l'instabilité créée par ces purges répétées au sommet de l'appareil militaire chinois, particulièrement dans un contexte géopolitique déjà tendu."
             }
         ];
 
@@ -2226,6 +2214,12 @@ body.cinema-mode .card.news.center {
         const gestureProgress = document.getElementById('gestureProgress');
         const gestureHud = document.getElementById('gestureHud');
 
+        // Utility function to get country flag based on news source
+        function getFlag(source) {
+            const italianSources = ['Gazzetta dello Sport', 'Repubblica', 'Il Fatto Quotidiano'];
+            return italianSources.includes(source) ? '🇮🇹' : '🇫🇷';
+        }
+
         function initGallery() {
             carousel.innerHTML = '';
             newsItems.forEach((news, index) => {
@@ -2249,7 +2243,7 @@ body.cinema-mode .card.news.center {
             }
 
             const liveBadge = isLive ? '<span class="media-type-badge live-badge">● LIVE</span>' : '<span class="media-type-badge news-badge">📰 NEWS</span>';
-            const sourceBadge = `<span class="source-badge">${news.source}</span>`;
+            const sourceBadge = `<span class="source-badge">${getFlag(news.source)} ${news.source}</span>`;
 
             card.innerHTML = `
                 <div class="media-container">
@@ -2520,7 +2514,7 @@ body.cinema-mode .card.news.center {
                         <div class="news-article-category" style="${categoryColor}">${news.category} ${isLive ? '<span style="margin-left: 8px; font-size: 12px; opacity: 0.8;">● LIVE</span>' : ''}</div>
                         <h2 class="news-article-title">${news.title}</h2>
                         <div class="news-article-meta">
-                            📰 ${news.source} • 📅 ${news.date} ${isLive ? ' • 🔴 LIVE' : ''}
+                            📰 ${getFlag(news.source)} ${news.source} • 📅 ${news.date} ${isLive ? ' • 🔴 LIVE' : ''}
                         </div>
                     </div>
                     <div class="news-article-excerpt">
